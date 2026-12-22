@@ -8,7 +8,7 @@ defmodule RaftEx.MixProject do
     [
       app: :raft_ex,
       version: @version,
-      elixir: "~> 1.15",
+      elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       description: description(),
@@ -37,6 +37,7 @@ defmodule RaftEx.MixProject do
     [
       preferred_envs: [
         precommit: :test,
+        "test.laws": :test,
         coveralls: :test,
         "coveralls.detail": :test,
         "coveralls.post": :test,
@@ -59,6 +60,7 @@ defmodule RaftEx.MixProject do
 
       # Test dependencies
       {:excoveralls, "~> 0.18", only: :test},
+      {:lynx, "~> 0.4", only: :test},
 
       # Code quality
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
@@ -95,7 +97,8 @@ defmodule RaftEx.MixProject do
       "guides/leadership-transfer.md",
       "guides/observability.md",
       "guides/configuration.md",
-      "guides/troubleshooting.md"
+      "guides/troubleshooting.md",
+      "guides/formal-verification.md"
     ]
 
     [
@@ -132,7 +135,8 @@ defmodule RaftEx.MixProject do
         "dialyzer",
         "docs --warnings-as-errors"
       ],
-      "release.check": ["cmd bash scripts/release_check.sh"]
+      "release.check": ["cmd bash scripts/release_check.sh"],
+      "test.laws": ["test --only laws"]
     ]
   end
 end

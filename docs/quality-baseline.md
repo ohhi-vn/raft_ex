@@ -382,3 +382,34 @@ normalization in reachability suites, `Directory.overview/1`
 missing-table tolerance on the product side) are in the respective
 test files; the previously documented `File.rm_rf!` cleanup flake
 class is reduced but not eliminated suite-wide.
+
+## Formal verification laws (`add-lynx-formal-verification`)
+
+Captured 2026-12-22 on Apple arm64, macOS 27.2.1, OTP 29, Elixir 1.20.5,
+Lynx 0.4.0, Lean v4.36.0.
+
+- `mix test.laws`: **12 law groups passed**, 1,726 non-law tests excluded,
+  about 20 s cold / 11 s cached. Reverting the smoke proof makes the run fail
+  (exit 2), so the tier really gates proofs.
+- Law files: `test/laws/smoke_test.exs`, `test/laws/domain/range_test.exs`,
+  `seq_test.exs`, `lru_cache_test.exs`, `invariant_test.exs`, `conn_test.exs`,
+  `machine_simple_test.exs`, `leaky_integrator_test.exs`, `plug_test.exs`,
+  `test/laws/domain/server/election_test.exs`, `commit_test.exs`,
+  `test/laws/infra/persistence/log_wal_codec_test.exs`.
+  Boundaries and their covering tests are recorded in
+  `guides/formal-verification.md`.
+- Default suite: **1,688 passed** (6 doctests + 1,682 tests), 45 excluded,
+  **168.8 s**, within the 600 s budget. One earlier full run had a single
+  failure; `mix test --failed` and a second full run passed, matching the
+  pre-existing flakiness noted above.
+- `mix coveralls`: `[TOTAL] 95.0%` including `test/support`; **97.13%** for
+  `lib/` only (5,091 relevant lines, 146 missed), meeting the 97%
+  relevant-line target for library code.
+- `mix precommit`: exits 1 at `mix format --check-formatted` (pre-existing
+  unformatted `test/integration/server_wal_isolation_test.exs`); compile with
+  warnings-as-errors and the test suite pass.
+- `mix credo --strict`: exit 14, 93 refactoring + 15 readability + 32 design
+  suggestions (unchanged from before this change).
+- `mix dialyzer`: exit 2, 119 warnings (baseline 121).
+- `mix docs --warnings-as-errors`: exit 1 from pre-existing IAL warnings in
+  this file; the new `guides/formal-verification.md` generates no warnings.

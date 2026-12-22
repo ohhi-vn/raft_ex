@@ -44,6 +44,8 @@ Every row is backed by an automated test or benchmark; see
 
 ## Installation
 
+Requires Elixir 1.18 or later.
+
 ```elixir
 def deps do
   [{:raft_ex, "~> 0.6"}]
@@ -61,6 +63,18 @@ machine = {:machine, MyMachine, %{}}
 
 {:ok, reply, _leader} = RaftEx.process_command(server_id, {:increment})
 ```
+
+## Testing
+
+```sh
+mix test          # default suite (distributed, multi_host, faults, and laws excluded)
+mix test.laws     # Lean-checked formal-verification laws
+mix test --include distributed --include multi_host --include faults
+```
+
+Laws require Elixir 1.18+ and a Lean toolchain; see
+`guides/formal-verification.md` for setup, writing laws, and the boundary
+between kernel-checked proofs and the example/fault tiers.
 
 ## Documentation
 

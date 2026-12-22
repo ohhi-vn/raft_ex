@@ -13,11 +13,40 @@ jobs:
       - uses: actions/checkout@v4
       - uses: erlef/setup-beam@v1
         with:
-          elixir-version: '1.15'
-          otp-version: '26'
+          elixir-version: '1.18'
+          otp-version: '27'
       - name: Install dependencies
         run: mix deps.get
       - name: Run precommit
         run: mix precommit
       - name: Release check
         run: mix release.check
+
+  laws:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: '1.18'
+          otp-version: '27'
+      - name: Install Elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache Lean toolchain and build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            deps/lynx/Lean/.lake
+          key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'mix.lock') }}
+          restore-keys: |
+            lean-${{ runner.os }}-
+      - name: Install dependencies
+        run: mix deps.get
+      - name: Verify Lean toolchain
+        run: lake --version
+      - name: Run laws
+        run: mix test.laws
