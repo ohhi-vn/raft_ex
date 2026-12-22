@@ -22,3 +22,15 @@ defmodule RaftEx.Laws.Infra.Persistence.LogWalCodecTest do
       """
   end
 end
+
+defmodule RaftEx.Property.Infra.Persistence.LogWalCodecTest do
+  use RaftEx.PropertyCase
+
+  alias RaftEx.Laws.Infra.Persistence.LogWalCodecTest, as: Laws
+
+  property "an empty recovery yields an empty range" do
+    check all(_ <- constant(:ok), property_options()) do
+      assert Laws.empty_range()
+    end
+  end
+end

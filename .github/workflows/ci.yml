@@ -44,9 +44,21 @@ jobs:
           key: lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'mix.lock') }}
           restore-keys: |
             lean-${{ runner.os }}-
+      - name: Cache Mix build
+        uses: actions/cache@v4
+        with:
+          path: |
+            _build
+            deps
+          key: mix-${{ runner.os }}-${{ hashFiles('mix.lock') }}
+          restore-keys: |
+            mix-${{ runner.os }}-
       - name: Install dependencies
         run: mix deps.get
       - name: Verify Lean toolchain
         run: lake --version
       - name: Run laws
+        env:
+          LYNX_JOBS: 4
+          LEAN_NUM_THREADS: 4
         run: mix test.laws

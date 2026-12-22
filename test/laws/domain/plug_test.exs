@@ -18,3 +18,15 @@ defmodule RaftEx.Laws.Domain.PlugTest do
       """
   end
 end
+
+defmodule RaftEx.Property.Domain.PlugTest do
+  use RaftEx.PropertyCase
+
+  alias RaftEx.Laws.Domain.PlugTest, as: Laws
+
+  property "init is the identity" do
+    check all(opts <- term(), property_options()) do
+      assert Laws.init_is_identity(opts)
+    end
+  end
+end

@@ -38,6 +38,8 @@ defmodule RaftEx.MixProject do
       preferred_envs: [
         precommit: :test,
         "test.laws": :test,
+        "test.laws.domain": :test,
+        "test.laws.infra": :test,
         coveralls: :test,
         "coveralls.detail": :test,
         "coveralls.post": :test,
@@ -60,6 +62,7 @@ defmodule RaftEx.MixProject do
 
       # Test dependencies
       {:excoveralls, "~> 0.18", only: :test},
+      {:stream_data, "~> 1.2", only: :test},
       {:lynx, "~> 0.4", only: :test},
 
       # Code quality
@@ -136,7 +139,9 @@ defmodule RaftEx.MixProject do
         "docs --warnings-as-errors"
       ],
       "release.check": ["cmd bash scripts/release_check.sh"],
-      "test.laws": ["test --only laws"]
+      "test.laws": ["test --only laws"],
+      "test.laws.domain": ["test --only laws test/laws/domain"],
+      "test.laws.infra": ["test --only laws test/laws/infra"]
     ]
   end
 end

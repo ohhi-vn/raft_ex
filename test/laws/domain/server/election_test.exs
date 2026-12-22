@@ -66,3 +66,25 @@ defmodule RaftEx.Laws.Domain.Server.ElectionTest do
       """
   end
 end
+
+defmodule RaftEx.Property.Domain.Server.ElectionTest do
+  use RaftEx.PropertyCase
+
+  alias RaftEx.Laws.Domain.Server.ElectionTest, as: Laws
+
+  property "votes_needed/1 is a strict majority" do
+    check all(total <- non_negative_integer(), property_options()) do
+      assert Laws.votes_needed_is_strict_majority(total)
+    end
+  end
+
+  property "no rejections keeps the two-argument win check" do
+    check all(
+            total <- positive_integer(),
+            received <- integer(0..total),
+            property_options()
+          ) do
+      assert Laws.no_rejections_keeps_two_argument_check(received, total)
+    end
+  end
+end

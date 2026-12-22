@@ -34,3 +34,15 @@ defmodule RaftEx.Laws.Domain.MachineSimpleTest do
       """
   end
 end
+
+defmodule RaftEx.Property.Domain.MachineSimpleTest do
+  use RaftEx.PropertyCase
+
+  alias RaftEx.Laws.Domain.MachineSimpleTest, as: Laws
+
+  property "apply runs the stored function and returns the new state" do
+    check all(cmd <- integer(), state <- integer(), property_options()) do
+      assert Laws.apply_runs_function(cmd, state)
+    end
+  end
+end

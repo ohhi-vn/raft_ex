@@ -16,3 +16,25 @@ defmodule RaftEx.Laws.SmokeTest do
       """
   end
 end
+
+defmodule RaftEx.Property.SmokeTest do
+  @moduledoc """
+  Smoke property: generated inputs are validated through a law function, so
+  the same reviewed `requires`/`ensures` pair that Lean proves also runs on
+  concrete values without Lean.
+  """
+
+  use RaftEx.PropertyCase
+
+  alias RaftEx.Laws.Domain.RangeTest
+
+  property "an ordered generated range satisfies its law" do
+    check all(
+            start <- integer(),
+            span <- non_negative_integer(),
+            property_options()
+          ) do
+      assert RangeTest.new_contains_bounds(start, start + span)
+    end
+  end
+end

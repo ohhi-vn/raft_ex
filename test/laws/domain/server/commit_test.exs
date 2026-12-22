@@ -32,3 +32,21 @@ defmodule RaftEx.Laws.Domain.Server.CommitTest do
       """
   end
 end
+
+defmodule RaftEx.Property.Domain.Server.CommitTest do
+  use RaftEx.PropertyCase
+
+  alias RaftEx.Laws.Domain.Server.CommitTest, as: Laws
+
+  property "plain commands pass through the partial-read transform" do
+    check all(idx <- term(), term <- term(), property_options()) do
+      assert Laws.plain_command_passthrough(idx, term)
+    end
+  end
+
+  property "user commands are unwrapped by the partial-read transform" do
+    check all(idx <- term(), term <- term(), command <- term(), property_options()) do
+      assert Laws.user_command_unwrapped(idx, term, command)
+    end
+  end
+end

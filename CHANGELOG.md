@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   test tier: `mix test.laws`, a laws CI job, `test/laws/` suites for domain,
   persistence, and server arithmetic, and `guides/formal-verification.md`
   documenting the workflow, review checklist, and boundaries.
+- Seeded property fuzzing of laws with StreamData: each law file carries a
+  property module, failures shrink to a minimal counterexample, and
+  `test/property/regression_test.exs` keeps discovered cases. Area aliases
+  (`mix test.laws.domain`, `mix test.laws.infra`) and CI caching/tuning
+  shorten the laws feedback loop.
 
 ### Changed
 - **BREAKING**: minimum Elixir version raised from 1.15 to 1.18 to support

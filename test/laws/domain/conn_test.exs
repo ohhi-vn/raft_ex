@@ -46,3 +46,38 @@ defmodule RaftEx.Laws.Domain.ConnTest do
       """
   end
 end
+
+defmodule RaftEx.Property.Domain.ConnTest do
+  use RaftEx.PropertyCase
+
+  alias RaftEx.Laws.Domain.ConnTest, as: Laws
+
+  property "assign then get returns the value" do
+    check all(key <- term(), value <- term(), property_options()) do
+      assert Laws.assign_then_get(key, value)
+    end
+  end
+
+  property "assign overwrites the previous value" do
+    check all(
+            key <- term(),
+            first <- term(),
+            second <- term(),
+            property_options()
+          ) do
+      assert Laws.assign_overwrites(key, first, second)
+    end
+  end
+
+  property "halt marks the connection halted" do
+    check all(_ <- constant(:ok), property_options()) do
+      assert Laws.halt_marks_halted()
+    end
+  end
+
+  property "put_status round-trips" do
+    check all(status <- term(), property_options()) do
+      assert Laws.put_status_roundtrip(status)
+    end
+  end
+end

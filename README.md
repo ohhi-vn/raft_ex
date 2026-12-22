@@ -67,8 +67,10 @@ machine = {:machine, MyMachine, %{}}
 ## Testing
 
 ```sh
-mix test          # default suite (distributed, multi_host, faults, and laws excluded)
-mix test.laws     # Lean-checked formal-verification laws
+mix test                # default suite, including seeded property fuzzing of laws
+mix test.laws           # Lean-checked formal-verification laws
+mix test.laws.domain    # laws for the domain area
+mix test.laws.infra     # laws for infrastructure/persistence
 mix test --include distributed --include multi_host --include faults
 ```
 

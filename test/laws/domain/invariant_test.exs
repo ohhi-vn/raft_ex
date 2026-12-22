@@ -196,5 +196,115 @@ defmodule RaftEx.Laws.Domain.InvariantTest do
           Elixir.RaftEx.Domain.Invariant.«check/1», Elixir.Map.«get/3»,
           Lynx.Term.getMapKeys_map, Lynx.Term.mapLookup_cons, h1, h2, h3, h4, hsi]
       """
+
+    law recovery_allows_wal_ahead(wpi, lli),
+      requires: is_integer(wpi) and is_integer(lli) and wpi >= 0 and lli >= 0 and wpi > lli,
+      ensures: Invariant.check_recovery(indices(0, wpi, lli, 0, 0)) == :ok,
+      proof: ~LEAN"""
+      simp [«recovery_allows_wal_ahead:requires/2»] at requires
+      cases wpi <;> simp at requires
+      cases lli <;> simp at requires
+      rename_i lli
+      rename_i wpi
+      rcases requires with ⟨⟨wpiNonneg, lliNonneg⟩, wpiGtLli⟩
+      have h1 : ¬ wpi < 0 := by omega
+      have h2 : ¬ lli < 0 := by omega
+      simp [«recovery_allows_wal_ahead:ensures/2», «indices/5»,
+        Elixir.RaftEx.Domain.Invariant.«check_recovery/1», Elixir.Map.«get/3»,
+        Lynx.Term.getMapKeys_map, Lynx.Term.mapLookup_cons, h1, h2]
+      """
+  end
+end
+
+defmodule RaftEx.Property.Domain.InvariantTest do
+  use RaftEx.PropertyCase
+
+  alias RaftEx.Laws.Domain.InvariantTest, as: Laws
+
+  property "ordered indices without a snapshot pass" do
+    check all(
+            lli <- non_negative_integer(),
+            wpi <- integer(0..lli),
+            si <- integer(0..wpi),
+            la <- integer(si..lli),
+            ci <- integer(la..lli),
+            property_options()
+          ) do
+      assert Laws.valid_indices_pass(si, wpi, lli, ci, la)
+    end
+  end
+
+  property "snapshot after WAL is rejected" do
+    check all(
+            wpi <- integer(),
+            delta <- positive_integer(),
+            lli <- integer(),
+            ci <- integer(),
+            la <- integer(),
+            property_options()
+          ) do
+      assert Laws.snapshot_after_wal_is_rejected(wpi + delta, wpi, lli, ci, la)
+    end
+  end
+
+  property "WAL after log is rejected" do
+    check all(
+            si <- integer(),
+            wpi_offset <- non_negative_integer(),
+            lli_gap <- positive_integer(),
+            ci <- integer(),
+            la <- integer(),
+            property_options()
+          ) do
+      wpi = si + wpi_offset
+      assert Laws.wal_after_log_is_rejected(si, wpi, wpi - lli_gap, ci, la)
+    end
+  end
+
+  property "commit after log is rejected" do
+    check all(
+            si <- integer(),
+            wpi_offset <- non_negative_integer(),
+            lli_offset <- non_negative_integer(),
+            ci_gap <- positive_integer(),
+            la <- integer(),
+            property_options()
+          ) do
+      wpi = si + wpi_offset
+      lli = wpi + lli_offset
+      assert Laws.commit_after_log_is_rejected(si, wpi, lli, lli + ci_gap, la)
+    end
+  end
+
+  property "applied after commit is rejected" do
+    check all(
+            si <- integer(),
+            wpi_offset <- non_negative_integer(),
+            lli_offset <- non_negative_integer(),
+            ci_gap <- non_negative_integer(),
+            la_gap <- positive_integer(),
+            property_options()
+          ) do
+      wpi = si + wpi_offset
+      lli = wpi + lli_offset
+      ci = lli - ci_gap
+      assert Laws.applied_after_commit_is_rejected(si, wpi, lli, ci, ci + la_gap)
+    end
+  end
+
+  property "snapshot after applied is rejected" do
+    check all(
+            la <- non_negative_integer(),
+            si_gap <- positive_integer(),
+            wpi_offset <- non_negative_integer(),
+            lli_offset <- non_negative_integer(),
+            ci <- integer(la..(la + si_gap + wpi_offset + lli_offset)),
+            property_options()
+          ) do
+      si = la + si_gap
+      wpi = si + wpi_offset
+      lli = wpi + lli_offset
+      assert Laws.snapshot_after_applied_is_rejected(si, wpi, lli, ci, la)
+    end
   end
 end
